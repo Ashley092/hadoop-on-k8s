@@ -1,0 +1,14 @@
+apiVersion: v2
+name: hadoop
+description: Hadoop HDFS (NameNode + DataNode) on Kubernetes
+home: https://hadoop.apache.org/
+type: application
+version: 0.1.0
+appVersion: "3.4.2"
+keywords:
+  - hadoop
+  - hdfs
+  - bigdata
+sources:
+  - https://hadoop.apache.org/docs/r3.4.2/
+icon: https://hadoop.apache.org/images/hadoop-logo.jpg

@@ -1,0 +1,21 @@
+{{- $root := . -}}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "hadoop.fullname" $root }}-hdfs-dn
+  labels:
+    app.kubernetes.io/name: {{ include "hadoop.name" $root }}
+    helm.sh/chart: {{ include "hadoop.chart" $root }}
+    app.kubernetes.io/instance: {{ $root.Release.Name }}
+    app.kubernetes.io/component: hdfs-dn
+spec:
+  ports:
+  - name: webhdfs
+    port: {{ $root.Values.service.dataNode.ports.webhdfs }}
+    protocol: TCP
+    nodePort: {{ $root.Values.service.dataNode.nodePorts.webhdfs }}
+  type: {{ $root.Values.service.dataNode.type }}
+  selector:
+    app.kubernetes.io/name: {{ include "hadoop.name" $root }}
+    app.kubernetes.io/instance: {{ $root.Release.Name }}
+    app.kubernetes.io/component: hdfs-dn

@@ -1,0 +1,109 @@
+image:
+  repository: registry.higgus17.cloud/hadoop/hadoop3.4.2
+  tag: v1
+  pullPolicy: IfNotPresent
+
+hadoopVersion: 3.4.2
+logLevel: INFO
+
+antiAffinity: "soft"
+
+hdfs:
+  nameNode:
+    replicas: 1
+    pdbMinAvailable: 1
+
+    resources:
+      requests:
+        memory: "850Mi"
+        cpu: "1000m"
+      limits:
+        memory: "1500Mi"
+        cpu: "1500m"
+  dataNode:
+    externalHostname: example.com
+    externalDataPortRangeStart: 9866
+    externalHTTPPortRangeStart: 9864
+
+    replicas: 3
+    pdbMinAvailable: 1
+
+    resources:
+      requests:
+        memory: "750Mi"
+        cpu: "500m"
+      limits:
+        memory: "1000Mi"
+        cpu: "1000m"
+      
+  webhdfs:
+    enabled: true
+
+
+service:
+
+  nameNode:
+    type: NodePort
+    ports:
+      dfs: 9000
+      webhdfs: 9870
+    nodePorts:
+      dfs: 30900
+      webhdfs: 30970
+
+  dataNode:
+    type: NodePort
+    ports:
+      webhdfs: 9864
+    nodePorts:
+      webhdfs: 30864
+
+
+persistence:
+
+  nameNode:
+    enabled: true
+    size: 10Gi
+
+    accessModes: ReadWriteOnce
+    mountRootPath: /opt/apache/hadoop/data/hdfs/namenode
+    localRootPath: /opt/bigdata/servers/hadoop/nn/data
+    
+
+  dataNode:
+    enabled: true
+    size: 20Gi
+
+    accessModes: ReadWriteOnce
+    mountRootPath: /opt/apache/hadoop/data/hdfs/datanode
+    localRootPath: /opt/bigdata/servers/hadoop/dn/data
+
+
+cluster:
+  nodes:
+    - hostname: "k8s-10-0-12-13"
+      ip: "10.0.12.13"
+      role: "namenode"
+      sequence: 0
+    - hostname: "k8s-10-0-12-13"
+      ip: "10.0.12.13"
+      role: "datanode"
+      sequence: 0
+    - hostname: "k8s-10-0-12-14"
+      ip: "10.0.12.14"
+      role: "datanode"
+      sequence: 1
+    - hostname: "k8s-10-0-12-7"
+      ip: "10.0.12.7"
+      role: "datanode"
+      sequence: 2
+    - hostname: "k8s-10-0-12-10"
+      ip: "10.0.12.10"
+      role: "datanode"
+      sequence: 3
+
+
+
+securityContext:
+  runAsUser: 10000 
+  privileged: true

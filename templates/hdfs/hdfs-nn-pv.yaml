@@ -1,0 +1,31 @@
+{{- $root := . -}}
+{{- range $index, $node := .Values.cluster.nodes }}
+{{- if eq $node.role "namenode" }}
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: hdfs-namenode-pv-{{ $node.sequence }}
+  labels:
+      app.kubernetes.io/name: {{ include "hadoop.name" $root }}
+      app.kubernetes.io/instance: {{ $root.Release.Name }}
+      app.kubernetes.io/component: hdfs-nn
+spec:
+  capacity:
+    storage: {{ $root.Values.persistence.nameNode.size }}
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  local:
+    path: "/opt/bigdata/servers/hadoop/nn/data/data{{ $node.sequence }}"
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: In
+              values:
+                - {{ $node.hostname }}
+---
+{{- end }}
+{{- end }}
