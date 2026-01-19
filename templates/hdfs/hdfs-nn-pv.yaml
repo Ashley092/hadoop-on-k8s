@@ -14,6 +14,7 @@ spec:
     storage: {{ $root.Values.persistence.nameNode.size }}
   accessModes:
     - ReadWriteOnce
+  storageClassName: local-storage
   persistentVolumeReclaimPolicy: Retain
   local:
     path: "/opt/bigdata/servers/hadoop/nn/data/pv{{ $i }}"

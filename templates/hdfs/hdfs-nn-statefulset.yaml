@@ -22,6 +22,7 @@ spec:
       name: namenode-storage
     spec: 
       accessModes:  ["ReadWriteOnce"]
+      storageClassName: local-storage
       resources:
         requests:  
           storage: {{ .Values.persistence.nameNode.size }}
@@ -63,12 +64,15 @@ spec:
       - name: hdfs-nn
         image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
         imagePullPolicy: {{ .Values.image.pullPolicy | quote }}
-        command: ["sh","-c","/opt/apache/bootstrap.sh hadoop-hdfs-nn"]
+        command: ["/opt/starter.sh"]
+        args: ["/opt/hadoop/bin/hdfs", "namenode"]
         env:
-        - name: POD_NAME
-          valueFrom:
-            fieldRef:
-              fieldPath: metadata.name
+        - name: HADOOP_HOME
+          value: "/opt/hadoop"
+        - name: JAVA_HOME
+          value: "/usr/lib/jvm/jre/"
+        - name: ENSURE_NAMENODE_DIR
+          value: "{{ .Values.persistence.nameNode.mountPath }}/current"
         resources:
 {{ toYaml .Values.hdfs.nameNode.resources | indent 10 }}
         readinessProbe:
@@ -81,20 +85,20 @@ spec:
             port: {{ .Values.service.nameNode.ports.webhdfs }}
         volumeMounts:
         - name: core-site
-          mountPath: /opt/apache/hadoop/etc/hadoop/core-site.xml
+          mountPath: /opt/hadoop/etc/hadoop/core-site.xml
           subPath: core-site.xml
         - name: hdfs-site
-          mountPath: /opt/apache/hadoop/etc/hadoop/hdfs-site.xml
+          mountPath: /opt/hadoop/etc/hadoop/hdfs-site.xml
           subPath: hdfs-site.xml
         - name: dfs-hosts-includes
-          mountPath: /opt/apache/hadoop/etc/hadoop/dfs-hosts.includes
+          mountPath: /opt/hadoop/etc/hadoop/dfs-hosts.includes
           subPath: dfs-hosts.includes
         - name: dfs-hosts-excludes
-          mountPath: /opt/apache/hadoop/etc/hadoop/dfs-hosts.excludes
+          mountPath: /opt/hadoop/etc/hadoop/dfs-hosts.excludes
           subPath: dfs-hosts.excludes
 
         - name: namenode-storage
-          mountPath: "{{ .Values.persistence.nameNode.mountRootPath }}"
+          mountPath: "{{ .Values.persistence.nameNode.mountPath }}"
 
         securityContext:
           runAsUser: {{ .Values.securityContext.runAsUser }}

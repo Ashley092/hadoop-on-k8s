@@ -66,7 +66,7 @@ persistence:
     size: 10Gi
 
     accessModes: ReadWriteOnce
-    mountPath: /opt/apache/hadoop/data/hdfs/namenode/data
+    mountPath: /opt/hadoop/data/hdfs/namenode/data
     localRootPath: /opt/bigdata/servers/hadoop/nn/pv
     
 
@@ -75,10 +75,10 @@ persistence:
     size: 20Gi
 
     accessModes: ReadWriteOnce
-    mountPath: /opt/apache/hadoop/data/hdfs/datanode/data
+    mountPath: /opt/hadoop/data/hdfs/datanode/data
     localRootPath: /opt/bigdata/servers/hadoop/dn/pv
 
 
 securityContext:
-  runAsUser: 10000 
+  runAsUser: 1000
   privileged: true

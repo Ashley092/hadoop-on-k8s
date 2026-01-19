@@ -10,3 +10,8 @@
 暂时还是要改成Local PV
 
 目前修改一下架构可以是这样的：在每个节点上配置对应的目录结构，让kubelet自行选择PV的调度，最后datanode绑定通过PVC对应的PV即可。这还比较利于故障恢复。
+
+顺利解决上述问题，成功启动！在配置时要注意不同版本的镜像内部的启动位置！建议先使用
+'kubectl run debug-hadoop --image=registry.higgus17.cloud/hadoop/hadoop3.4.2:v1 --rm -it -- /bin/bash'
+启动镜像检查一下！
+namenode, datanode已就绪，数据已经有了基础的可用性保障！奖励自己一杯DQ ^_^

@@ -11,18 +11,25 @@ DN_NUM=3
 LOGS_DIR="$BASE_DIR/logs"
 TEMP_DIR="/tmp/hadoop-*"
 
-HDFS_USER_ID="10000"
-HDFS_GROUP_ID="10000"
+HDFS_USER_ID="1000"
+HDFS_GROUP_ID="100"
 
 # 重建所有原始数据目录
 for host in "${HOSTS[@]}"; do
-    for i in $(seq 0 $NN_NUM); do
-        ssh "$host" "mkdir -p $BASE_DIR/nn/data/pv$i || true; chown -R $HDFS_USER_ID:$HDFS_GROUP_ID $BASE_DIR/nn/data/pv$i; chmod -R 755 $BASE_DIR/nn/data/pv$i"
+    ssh "$host" "
+        for i in \$(seq 0 $NN_NUM); do
+            mkdir -p $BASE_DIR/nn/data/pv\$i
+        done
 
-    done
+        for i in \$(seq 0 $DN_NUM); do
+            mkdir -p $BASE_DIR/dn/data/pv\$i
+        done
 
-    for i in $(seq 0 $DN_NUM); do
-        ssh "$host" "mkdir -p $BASE_DIR/dn/data/pv$i || true; chown -R $HDFS_USER_ID:$HDFS_GROUP_ID $BASE_DIR/dn/data/pv$i; chmod -R 755 $BASE_DIR/dn/data/pv$i"
-    done
-    echo "数据目录已重建。 - Host: $host"
+        sudo chown -R $HDFS_USER_ID:$HDFS_GROUP_ID /opt/bigdata/servers/hadoop/
+        sudo chmod -R 755 /opt/bigdata/servers/hadoop/
+        
+        echo '数据目录已重建。 - Host: $(hostname)'
+    "
 done
+
+helm install hadoop ./ -n hadoop --create-namespace

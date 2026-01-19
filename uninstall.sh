@@ -15,12 +15,24 @@ TEMP_DIR="/tmp/hadoop-*"
 
 # 移除所有原始数据目录
 for host in "${HOSTS[@]}"; do
-    for i in $(seq 0 $NN_NUM); do
-        ssh "$host" "rm -rf $BASE_DIR/nn || true"
-    done
-
-    for i in $(seq 0 $DN_NUM); do
-        ssh "$host" "rm -rf $BASE_DIR/dn || true"
-    done
-    echo "数据目录已清理。 - Host: $host"
+    ssh "$host" "
+        rm -rf $BASE_DIR/nn* 2>/dev/null || true
+        rm -rf $BASE_DIR/dn* 2>/dev/null || true
+        echo '数据目录已清理。 - Host: $host'
+    "
 done
+
+
+# 先删除Pod
+helm uninstall hadoop -n hadoop
+kubectl delete pods -l app.kubernetes.io/name=hadoop -n hadoop
+echo "Hadoop集群已卸载。"
+
+# 清理PVC
+kubectl delete pvc -l app.kubernetes.io/name=hadoop -n hadoop
+echo "PVC已清理。"
+
+# 清理PV
+kubectl delete pv -l app.kubernetes.io/name=hadoop -n hadoop
+echo "PV已清理。"
+

@@ -22,6 +22,7 @@ spec:
       name: datanode-storage
     spec: 
       accessModes:  ["ReadWriteOnce"]
+      storageClassName: local-storage
       resources:
         requests:  
           storage: {{ .Values.persistence.dataNode.size }}
@@ -62,16 +63,18 @@ spec:
       initContainers:
       - name: init-dn
         image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
-        command: ['sh', '-c', "until curl -m 3 -sI http://{{ include "hadoop.fullname" . }}-hdfs-nn-0.{{ include "hadoop.fullname" . }}-hdfs-nn.{{ .Release.Namespace }}.svc.cluster.local:{{ .Values.service.nameNode.ports.webhdfs }} | egrep --silent 'HTTP/1.1 200 OK|HTTP/1.1 302 Found'; do echo waiting for nn; sleep 1; done"]
-        volumeMounts:
-        - name: datanode-data
-          mountPath: /hostdata
-          
+        command: ['sh', '-c', "until curl -m 3 -sI http://{{ include "hadoop.fullname" . }}-hdfs-nn-0.{{ include "hadoop.fullname" . }}-hdfs-nn.{{ .Release.Namespace }}.svc.cluster.local:{{ .Values.service.nameNode.ports.webhdfs }} | egrep --silent 'HTTP/1.1 200 OK|HTTP/1.1 302 Found'; do echo waiting for nn; sleep 1; done"]       
       containers:
       - name: hdfs-dn
         image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
         imagePullPolicy: {{ .Values.image.pullPolicy | quote }}
-        command: ["sh", "-c", "/opt/apache/bootstrap.sh hadoop-hdfs-dn"]
+        command: ["/opt/starter.sh"]
+        args: ["/opt/hadoop/bin/hdfs", "datanode"]
+        env:
+        - name: HADOOP_HOME
+          value: "/opt/hadoop"
+        - name: JAVA_HOME
+          value: "/usr/lib/jvm/jre/"
         ports:
         - containerPort: 9864
           name: http
@@ -91,16 +94,16 @@ spec:
             port: {{ .Values.service.dataNode.ports.webhdfs }}
         volumeMounts:
         - name: core-site
-          mountPath: /opt/apache/hadoop/etc/hadoop/core-site.xml
+          mountPath: /opt/hadoop/etc/hadoop/core-site.xml
           subPath: core-site.xml
         - name: hdfs-site
-          mountPath: /opt/apache/hadoop/etc/hadoop/hdfs-site.xml
+          mountPath: /opt/hadoop/etc/hadoop/hdfs-site.xml
           subPath: hdfs-site.xml
         - name: dfs-hosts-includes
-          mountPath: /opt/apache/hadoop/etc/hadoop/dfs-hosts.includes
+          mountPath: /opt/hadoop/etc/hadoop/dfs-hosts.includes
           subPath: dfs-hosts.includes
         - name: dfs-hosts-excludes
-          mountPath: /opt/apache/hadoop/etc/hadoop/dfs-hosts.excludes
+          mountPath: /opt/hadoop/etc/hadoop/dfs-hosts.excludes
           subPath: dfs-hosts.excludes
 
         - name: datanode-storage
