@@ -1,72 +1,68 @@
-{{- $root := . -}}
-{{- range $index, $node := .Values.cluster.nodes }}
-{{- if eq $node.role "namenode" }}
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
-  name: {{ include "hadoop.fullname" $root }}-hdfs-nn-{{ $node.sequence }}
+  name: {{ include "hadoop.fullname" . }}-hdfs-nn
   annotations:
-    checksum/config: {{ include (print $root.Template.BasePath "/hadoop-configmap.yaml") $root | sha256sum }}
+    checksum/config: {{ include (print .Template.BasePath "/hadoop-configmap.yaml") . | sha256sum }}
   labels:
-    app.kubernetes.io/name: {{ include "hadoop.name" $root }}
-    helm.sh/chart: {{ include "hadoop.chart" $root }}
-    app.kubernetes.io/instance: {{ $root.Release.Name }}
+    app.kubernetes.io/name: {{ include "hadoop.name" . }}
+    helm.sh/chart: {{ include "hadoop.chart" . }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
     app.kubernetes.io/component: hdfs-nn
 spec:
   selector:
     matchLabels:
-      app.kubernetes.io/name: {{ include "hadoop.name" $root }}
-      app.kubernetes.io/instance: {{ $root.Release.Name }}
+      app.kubernetes.io/name: {{ include "hadoop.name" . }}
+      app.kubernetes.io/instance: {{ .Release.Name }}
       app.kubernetes.io/component: hdfs-nn
-  serviceName: {{ include "hadoop.fullname" $root }}-hdfs-nn
-  replicas: 1
+  serviceName: {{ include "hadoop.fullname" . }}-hdfs-nn
+  replicas: {{ .Values.hdfs.nameNode.replicas }}
+  volumeClaimTemplates:
+  - metadata:  
+      name: namenode-storage
+    spec: 
+      accessModes:  ["ReadWriteOnce"]
+      resources:
+        requests:  
+          storage: {{ .Values.persistence.nameNode.size }}
+      selector:
+        matchLabels:
+          app.kubernetes.io/name: {{ include "hadoop.name" . }}
+          app.kubernetes.io/instance: {{ .Release.Name }}
+          app.kubernetes.io/component: hdfs-nn  
   template:
     metadata:
       labels:
-        app.kubernetes.io/name: {{ include "hadoop.name" $root }}
-        app.kubernetes.io/instance: {{ $root.Release.Name }}
+        app.kubernetes.io/name: {{ include "hadoop.name" . }}
+        app.kubernetes.io/instance: {{ .Release.Name }}
         app.kubernetes.io/component: hdfs-nn
     spec:
       affinity:
         podAntiAffinity:
-        {{- if eq $root.Values.antiAffinity "hard" }}
+        {{- if eq .Values.antiAffinity "hard" }}
           requiredDuringSchedulingIgnoredDuringExecution:
           - topologyKey: "kubernetes.io/hostname"
             labelSelector:
               matchLabels:
-                app.kubernetes.io/name: {{ include "hadoop.name" $root }}
-                app.kubernetes.io/instance: {{ $root.Release.Name }}
+                app.kubernetes.io/name: {{ include "hadoop.name" . }}
+                app.kubernetes.io/instance: {{ .Release.Name }}
                 app.kubernetes.io/component: hdfs-nn
-        {{- else if eq $root.Values.antiAffinity "soft" }}
+        {{- else if eq .Values.antiAffinity "soft" }}
           preferredDuringSchedulingIgnoredDuringExecution:
           - weight: 5
             podAffinityTerm:
               topologyKey: "kubernetes.io/hostname"
               labelSelector:
                 matchLabels:
-                  app.kubernetes.io/name: {{ include "hadoop.name" $root }}
-                  app.kubernetes.io/instance: {{ $root.Release.Name }}
+                  app.kubernetes.io/name: {{ include "hadoop.name" . }}
+                  app.kubernetes.io/instance: {{ .Release.Name }}
                   app.kubernetes.io/component: hdfs-nn
         {{- end }}
       terminationGracePeriodSeconds: 0
-      nodeSelector:
-        kubernetes.io/hostname: {{ $node.hostname }}
-      initContainers:
-      - name: init-nn
-        image: "{{ $root.Values.image.repository }}:{{ $root.Values.image.tag }}"
-        env:
-        - name: POD_NAME
-          valueFrom:
-            fieldRef:
-              fieldPath: metadata.name
-        command: ['sh', '-c', "mkdir -p /hostdata/${POD_NAME}"]
-        volumeMounts:
-        - name: namenode-data
-          mountPath: /hostdata
       containers:
       - name: hdfs-nn
-        image: "{{ $root.Values.image.repository }}:{{ $root.Values.image.tag }}"
-        imagePullPolicy: {{ $root.Values.image.pullPolicy | quote }}
+        image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+        imagePullPolicy: {{ .Values.image.pullPolicy | quote }}
         command: ["sh","-c","/opt/apache/bootstrap.sh hadoop-hdfs-nn"]
         env:
         - name: POD_NAME
@@ -74,15 +70,15 @@ spec:
             fieldRef:
               fieldPath: metadata.name
         resources:
-{{ toYaml $root.Values.hdfs.nameNode.resources | indent 10 }}
+{{ toYaml .Values.hdfs.nameNode.resources | indent 10 }}
         readinessProbe:
           httpGet:
             path: /
-            port: {{ $root.Values.service.nameNode.ports.webhdfs }}
+            port: {{ .Values.service.nameNode.ports.webhdfs }}
         livenessProbe:
           httpGet:
             path: /
-            port: {{ $root.Values.service.nameNode.ports.webhdfs }}
+            port: {{ .Values.service.nameNode.ports.webhdfs }}
         volumeMounts:
         - name: core-site
           mountPath: /opt/apache/hadoop/etc/hadoop/core-site.xml
@@ -97,30 +93,22 @@ spec:
           mountPath: /opt/apache/hadoop/etc/hadoop/dfs-hosts.excludes
           subPath: dfs-hosts.excludes
 
-        - name: namenode-data
-          mountPath: "{{ $root.Values.persistence.nameNode.mountRootPath }}/data{{ $node.sequence }}"
+        - name: namenode-storage
+          mountPath: "{{ .Values.persistence.nameNode.mountRootPath }}"
 
         securityContext:
-          runAsUser: {{ $root.Values.securityContext.runAsUser }}
-          privileged: {{ $root.Values.securityContext.privileged }}
+          runAsUser: {{ .Values.securityContext.runAsUser }}
+          privileged: {{ .Values.securityContext.privileged }}
       volumes:
       - name: core-site
         configMap:
-          name: {{ include "hadoop.fullname" $root }}
+          name: {{ include "hadoop.fullname" . }}
       - name: hdfs-site
         configMap:
-          name: {{ include "hadoop.fullname" $root }}
+          name: {{ include "hadoop.fullname" . }}
       - name: dfs-hosts-includes
         configMap:
-          name: {{ include "hadoop.fullname" $root }}
+          name: {{ include "hadoop.fullname" . }}
       - name: dfs-hosts-excludes
         configMap:
-          name: {{ include "hadoop.fullname" $root }}
-
-      - name: namenode-data
-        hostPath:
-          path: "{{ $root.Values.persistence.nameNode.localRootPath }}/data{{ $node.sequence }}"
-          type: DirectoryOrCreate
----
-{{- end }}
-{{- end }}
+          name: {{ include "hadoop.fullname" . }}

@@ -17,12 +17,12 @@ HDFS_GROUP_ID="10000"
 # 重建所有原始数据目录
 for host in "${HOSTS[@]}"; do
     for i in $(seq 0 $NN_NUM); do
-        ssh "$host" "mkdir -p $BASE_DIR/nn/data/data$i || true; chown -R $HDFS_USER_ID:$HDFS_GROUP_ID $BASE_DIR/nn/data/data$i; chmod -R 755 $BASE_DIR/nn/data/data$i"
+        ssh "$host" "mkdir -p $BASE_DIR/nn/data/pv$i || true; chown -R $HDFS_USER_ID:$HDFS_GROUP_ID $BASE_DIR/nn/data/pv$i; chmod -R 755 $BASE_DIR/nn/data/pv$i"
 
     done
 
     for i in $(seq 0 $DN_NUM); do
-        ssh "$host" "mkdir -p $BASE_DIR/dn/data/data$i || true; chown -R $HDFS_USER_ID:$HDFS_GROUP_ID $BASE_DIR/dn/data/data$i; chmod -R 755 $BASE_DIR/dn/data/data$i"
+        ssh "$host" "mkdir -p $BASE_DIR/dn/data/pv$i || true; chown -R $HDFS_USER_ID:$HDFS_GROUP_ID $BASE_DIR/dn/data/pv$i; chmod -R 755 $BASE_DIR/dn/data/pv$i"
     done
     echo "数据目录已重建。 - Host: $host"
 done

@@ -1,16 +1,14 @@
 {{- $root := . -}}
-{{- range $index, $node := .Values.cluster.nodes }}
-{{- if eq $node.role "datanode" }}
+{{- range $i := until (int .Values.hdfs.dataNode.replicas) }}
 ---
 apiVersion: v1
 kind: PersistentVolume
 metadata:
-  name: hdfs-datanode-pv-{{ $node.sequence }}
+  name: hdfs-datanode-pv-{{ $i }}
   labels:
       app.kubernetes.io/name: {{ include "hadoop.name" $root }}
       app.kubernetes.io/instance: {{ $root.Release.Name }}
       app.kubernetes.io/component: hdfs-dn
-      datanode-instance: "{{ $node.sequence }}"
 spec:
   capacity:
     storage: {{ $root.Values.persistence.dataNode.size }}
@@ -18,15 +16,14 @@ spec:
     - ReadWriteOnce
   persistentVolumeReclaimPolicy: Retain
   local:
-    path: "/opt/bigdata/servers/hadoop/dn/data/data{{ $node.sequence }}"
+    path: "/opt/bigdata/servers/hadoop/dn/data/pv{{ $i }}"
   nodeAffinity:
     required:
       nodeSelectorTerms:
         - matchExpressions:
-            - key: kubernetes.io/hostname
+            - key: kubernetes.io/os
               operator: In
               values:
-                - {{ $node.hostname }}
+                - linux
 ---
-{{- end }}
 {{- end }}

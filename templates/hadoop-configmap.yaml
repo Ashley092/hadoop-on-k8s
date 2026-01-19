@@ -85,11 +85,11 @@ data:
 
       <property>
         <name>dfs.datanode.data.dir</name>
-        <value>/opt/apache/hadoop/data/hdfs/datanode/data0,/opt/apache/hadoop/data/hdfs/datanode/data1,/opt/apache/hadoop/data/hdfs/datanode/data2</value>
+        <value>/opt/apache/hadoop/data/hdfs/datanode/data</value>
       </property>
       <property>
         <name>dfs.namenode.name.dir</name>
-        <value>/opt/apache/hadoop/data/hdfs/namenode/data0</value>
+        <value>/opt/apache/hadoop/data/hdfs/namenode/data</value>
         <description>NameNode directory for namespace and transaction logs storage.</description>
       </property>
 

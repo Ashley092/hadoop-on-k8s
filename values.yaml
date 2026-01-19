@@ -66,8 +66,8 @@ persistence:
     size: 10Gi
 
     accessModes: ReadWriteOnce
-    mountRootPath: /opt/apache/hadoop/data/hdfs/namenode
-    localRootPath: /opt/bigdata/servers/hadoop/nn/data
+    mountPath: /opt/apache/hadoop/data/hdfs/namenode/data
+    localRootPath: /opt/bigdata/servers/hadoop/nn/pv
     
 
   dataNode:
@@ -75,33 +75,8 @@ persistence:
     size: 20Gi
 
     accessModes: ReadWriteOnce
-    mountRootPath: /opt/apache/hadoop/data/hdfs/datanode
-    localRootPath: /opt/bigdata/servers/hadoop/dn/data
-
-
-cluster:
-  nodes:
-    - hostname: "k8s-10-0-12-13"
-      ip: "10.0.12.13"
-      role: "namenode"
-      sequence: 0
-    - hostname: "k8s-10-0-12-13"
-      ip: "10.0.12.13"
-      role: "datanode"
-      sequence: 0
-    - hostname: "k8s-10-0-12-14"
-      ip: "10.0.12.14"
-      role: "datanode"
-      sequence: 1
-    - hostname: "k8s-10-0-12-7"
-      ip: "10.0.12.7"
-      role: "datanode"
-      sequence: 2
-    - hostname: "k8s-10-0-12-10"
-      ip: "10.0.12.10"
-      role: "datanode"
-      sequence: 3
-
+    mountPath: /opt/apache/hadoop/data/hdfs/datanode/data
+    localRootPath: /opt/bigdata/servers/hadoop/dn/pv
 
 
 securityContext:

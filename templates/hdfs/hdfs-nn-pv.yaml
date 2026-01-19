@@ -1,11 +1,10 @@
 {{- $root := . -}}
-{{- range $index, $node := .Values.cluster.nodes }}
-{{- if eq $node.role "namenode" }}
+{{- range $i := until (int .Values.hdfs.nameNode.replicas) }}
 ---
 apiVersion: v1
 kind: PersistentVolume
 metadata:
-  name: hdfs-namenode-pv-{{ $node.sequence }}
+  name: hdfs-namenode-pv-{{ $i }}
   labels:
       app.kubernetes.io/name: {{ include "hadoop.name" $root }}
       app.kubernetes.io/instance: {{ $root.Release.Name }}
@@ -17,15 +16,14 @@ spec:
     - ReadWriteOnce
   persistentVolumeReclaimPolicy: Retain
   local:
-    path: "/opt/bigdata/servers/hadoop/nn/data/data{{ $node.sequence }}"
+    path: "/opt/bigdata/servers/hadoop/nn/data/pv{{ $i }}"
   nodeAffinity:
     required:
       nodeSelectorTerms:
         - matchExpressions:
-            - key: kubernetes.io/hostname
+            - key: kubernetes.io/os
               operator: In
               values:
-                - {{ $node.hostname }}
+                - linux
 ---
-{{- end }}
 {{- end }}
